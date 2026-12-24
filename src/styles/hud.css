@@ -1,1 +1,118 @@
+.hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 260px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(8, 12, 18, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 255, 160, 0.28);
+  color: #e6f5ee;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  user-select: none;
+  z-index: 10;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
 
+.hud.trans-am {
+  border-color: rgba(255, 70, 130, 0.45);
+  box-shadow: 0 0 18px rgba(255, 50, 110, 0.15);
+}
+
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hud-title {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #00ffa6;
+}
+
+.hud.trans-am .hud-title {
+  color: #ff4682;
+}
+
+.hud-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: rgba(220, 240, 230, 0.78);
+}
+
+.hud-control {
+  margin-bottom: 10px;
+}
+
+.hud-control label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: rgba(220, 240, 230, 0.85);
+}
+
+.hud-control input[type='range'] {
+  width: 100%;
+  accent-color: #00ffa6;
+  cursor: pointer;
+}
+
+.hud.trans-am .hud-control input[type='range'] {
+  accent-color: #ff4682;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hud-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 255, 160, 0.35);
+  background: rgba(0, 255, 160, 0.1);
+  color: #e6fff4;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(0, 255, 160, 0.22);
+}
+
+.hud-btn:active {
+  transform: scale(0.97);
+}
+
+.hud.trans-am .hud-btn {
+  border-color: rgba(255, 70, 130, 0.45);
+  background: rgba(255, 70, 130, 0.14);
+}
+
+.hud.trans-am .hud-btn:hover {
+  background: rgba(255, 70, 130, 0.28);
+}
+
+.hud-btn-full {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.hud-hint {
+  margin-top: 8px;
+  font-size: 10px;
+  color: rgba(200, 220, 210, 0.5);
+  text-align: center;
+}
