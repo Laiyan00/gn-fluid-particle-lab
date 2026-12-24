@@ -1,4 +1,4 @@
-export function createHUD(containerId, system) {
+export function createHUD(containerId, system, fluid = null) {
   const container = document.getElementById(containerId);
   if (!container) {
     throw new Error(`Container #${containerId} tidak ditemukan.`);
@@ -12,6 +12,10 @@ export function createHUD(containerId, system) {
     <div class="hud-stats">
       <span>Particles</span>
       <span id="hud-particles">0</span>
+    </div>
+    <div class="hud-stats">
+      <span>Fluid Grid</span>
+      <span id="hud-fluid-grid">${fluid ? fluid.info : '-'}</span>
     </div>
     <div class="hud-control">
       <label for="hud-rate">
@@ -34,12 +38,20 @@ export function createHUD(containerId, system) {
     <button type="button" class="hud-btn hud-btn-full" id="hud-toggle-mode">
       Toggle Trans-Am [T]
     </button>
+    ${
+      fluid
+        ? `<button type="button" class="hud-btn hud-btn-full" id="hud-fluid-toggle">Fluid: ${
+            fluid.enabled ? 'ON' : 'OFF'
+          }</button>`
+        : ''
+    }
     <div class="hud-hint">Hold Click di kanvas untuk burst</div>
   `;
 
   const modeLabel = container.querySelector('#hud-mode-label');
   const fpsEl = container.querySelector('#hud-fps');
   const particlesEl = container.querySelector('#hud-particles');
+  const fluidGridEl = container.querySelector('#hud-fluid-grid');
   const rateInput = container.querySelector('#hud-rate');
   const rateVal = container.querySelector('#hud-rate-val');
   const speedInput = container.querySelector('#hud-speed');
@@ -47,6 +59,7 @@ export function createHUD(containerId, system) {
   const burstBtn = container.querySelector('#hud-burst');
   const clearBtn = container.querySelector('#hud-clear');
   const toggleBtn = container.querySelector('#hud-toggle-mode');
+  const fluidToggleBtn = container.querySelector('#hud-fluid-toggle');
 
   function syncModeUI() {
     const isTransAm = system.mode === 'transAm';
@@ -74,12 +87,21 @@ export function createHUD(containerId, system) {
 
   clearBtn.addEventListener('click', () => {
     system.clear();
+    if (fluid) fluid.clear();
   });
 
   toggleBtn.addEventListener('click', () => {
     system.toggleMode();
     syncModeUI();
   });
+
+  if (fluidToggleBtn && fluid) {
+    fluidToggleBtn.addEventListener('click', () => {
+      fluid.setEnabled(!fluid.enabled);
+      fluidToggleBtn.textContent = `Fluid: ${fluid.enabled ? 'ON' : 'OFF'}`;
+      if (fluidGridEl) fluidGridEl.textContent = fluid.enabled ? fluid.info : 'OFF';
+    });
+  }
 
   syncModeUI();
 
@@ -88,6 +110,9 @@ export function createHUD(containerId, system) {
     updateStats(fps, particleCount) {
       fpsEl.textContent = `${fps} FPS`;
       particlesEl.textContent = particleCount;
+      if (fluidGridEl && fluid) {
+        fluidGridEl.textContent = fluid.enabled ? fluid.info : 'OFF';
+      }
     },
   };
 }
