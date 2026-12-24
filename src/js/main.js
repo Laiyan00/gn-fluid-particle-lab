@@ -27,8 +27,11 @@ const loop = createLoop((dt, fps) => {
   const targetX = pointer.hasMoved ? pointer.x : width / 2;
   const targetY = pointer.hasMoved ? pointer.y : height / 2;
 
-  ctx.fillStyle = 'rgba(5, 7, 10, 0.25)';
+  // Trail fade dinormalisasi ke dt: alpha 0.25 pada 60 Hz, tetap sama di 120 Hz+.
+  ctx.globalAlpha = 1 - Math.pow(0.75, dt * 60);
+  ctx.fillStyle = '#05070a';
   ctx.fillRect(0, 0, width, height);
+  ctx.globalAlpha = 1;
 
   gnDrive.update(dt, targetX, targetY, pointer.isDown);
   fluid.update(dt, pointer, width, height);

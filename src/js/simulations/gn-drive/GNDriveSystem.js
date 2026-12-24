@@ -1,6 +1,9 @@
 import { Particle } from './particle.js';
 import { GN_PRESETS } from './presets.js';
 
+// Radius dasar gradient pendar yang di-cache; diskalakan sesuai pulse tiap frame.
+const GLOW_BASE_RADIUS = 60;
+
 export class GNDriveSystem {
   constructor(x, y) {
     this.x = x;
@@ -12,6 +15,7 @@ export class GNDriveSystem {
     this.maxParticles = 1200;
     this.spawnRateOverride = null;
     this.speedScale = 1.0;
+    this._glowGradients = {};
   }
 
   get preset() {
@@ -96,23 +100,26 @@ export class GNDriveSystem {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    // Pendar luar inti GN Drive
-    const glow = ctx.createRadialGradient(
-      this.x,
-      this.y,
-      0,
-      this.x,
-      this.y,
-      coreRadius * 5
-    );
-    glow.addColorStop(0, p.coreColor);
-    glow.addColorStop(0.25, p.glowInner);
-    glow.addColorStop(1, p.glowOuter);
+    // Pendar luar inti GN Drive. Gradient di-cache per mode agar tidak dialokasikan tiap frame;
+    // bentuk dan warnanya sama karena digambar di origin lalu ditranslasi + diskalakan.
+    let glow = this._glowGradients[this.mode];
+    if (!glow) {
+      glow = ctx.createRadialGradient(0, 0, 0, 0, 0, GLOW_BASE_RADIUS);
+      glow.addColorStop(0, p.coreColor);
+      glow.addColorStop(0.25, p.glowInner);
+      glow.addColorStop(1, p.glowOuter);
+      this._glowGradients[this.mode] = glow;
+    }
 
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const glowScale = (coreRadius * 5) / GLOW_BASE_RADIUS;
+    ctx.scale(glowScale, glowScale);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(this.x, this.y, coreRadius * 5, 0, Math.PI * 2);
+    ctx.arc(0, 0, GLOW_BASE_RADIUS, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
     // Gambar seluruh partikel
     for (let i = 0; i < this.particles.length; i++) {

@@ -1,4 +1,5 @@
 export function createLoop(onTick) {
+  const MAX_DT = 0.05;
   let rafId = null;
   let lastTime = 0;
   let elapsed = 0;
@@ -6,11 +7,13 @@ export function createLoop(onTick) {
   let fps = 0;
 
   function frame(now) {
-    // Batasi dt maks 0.05s agar animasi tidak "melompat" saat ganti tab
-    const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+    // dt fisika dibatasi maks 0.05s agar aman saat ganti tab/refresh rate tinggi.
+    // FPS dihitung dari waktu nyata (bukan dt yang di-clamp) supaya HUD tetap akurat.
+    const rawDt = Math.max(0, (now - lastTime) / 1000);
+    const dt = Math.min(rawDt, MAX_DT);
     lastTime = now;
 
-    elapsed += dt;
+    elapsed += rawDt;
     frames += 1;
     if (elapsed >= 0.5) {
       fps = Math.round(frames / elapsed);
